@@ -87,4 +87,26 @@ public:
     }
 };
 
+class TurnRoundCommand final
+{
+public:
+    ActionGroup operator()(PoseHandler& poseHandler) const noexcept
+    {
+        // 倒车状态下，忽略掉头指令
+        if (poseHandler.IsReverse()) {
+            return ActionGroup();
+        }
+
+        // 加速状态：前进 -> 左转 -> 前进 -> 左转
+        if (poseHandler.IsFast()) {
+            return ActionGroup({ActionType::FORWARD_1_STEP_ACTION, ActionType::TURNLEFT_ACTION,
+                                ActionType::FORWARD_1_STEP_ACTION, ActionType::TURNLEFT_ACTION});
+        }
+
+        // 普通状态：左转 -> 前进 -> 左转
+        return ActionGroup(
+            {ActionType::TURNLEFT_ACTION, ActionType::FORWARD_1_STEP_ACTION, ActionType::TURNLEFT_ACTION});
+    }
+};
+
 }  // namespace adas
