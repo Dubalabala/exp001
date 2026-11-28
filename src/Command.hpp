@@ -1,5 +1,7 @@
+
 #pragma once
-#include "PoseHandler.hpp"
+
+#include "ActionGroup.hpp"
 
 namespace adas
 {
@@ -7,54 +9,81 @@ namespace adas
 class MoveCommand final
 {
 public:
-    void operator()(PoseHandler& poseHandler) const noexcept
+    ActionGroup operator()(PoseHandler& poseHandler) const noexcept
     {
+        ActionGroup actionGroup;
+
+        const auto action =
+            poseHandler.IsReverse() ? ActionType::BACKWARD_1_STEP_ACTION : ActionType::FORWARD_1_STEP_ACTION;
+
         if (poseHandler.IsFast()) {
-            poseHandler.Move();
+            actionGroup.PushAction(action);
         }
-        poseHandler.Move();
+
+        actionGroup.PushAction(action);
+        return actionGroup;
     }
 };
 
 class TurnLeftCommand final
 {
 public:
-    void operator()(PoseHandler& poseHandler) const noexcept
+    ActionGroup operator()(PoseHandler& poseHandler) const noexcept
     {
+        ActionGroup actionGroup;
+
+        const auto moveAction =
+            poseHandler.IsReverse() ? ActionType::BACKWARD_1_STEP_ACTION : ActionType::FORWARD_1_STEP_ACTION;
+
+        const auto turnAction =
+            poseHandler.IsReverse() ? ActionType::REVERSE_TURNLEFT_ACTION : ActionType::TURNLEFT_ACTION;
+
         if (poseHandler.IsFast()) {
-            poseHandler.Move();
+            actionGroup.PushAction(moveAction);
         }
-        poseHandler.TurnLeft();
+
+        actionGroup.PushAction(turnAction);
+        return actionGroup;
     }
 };
 
 class TurnRightCommand final
 {
 public:
-    void operator()(PoseHandler& poseHandler) const noexcept
+    ActionGroup operator()(PoseHandler& poseHandler) const noexcept
     {
+        ActionGroup actionGroup;
+
+        const auto moveAction =
+            poseHandler.IsReverse() ? ActionType::BACKWARD_1_STEP_ACTION : ActionType::FORWARD_1_STEP_ACTION;
+
+        const auto turnAction =
+            poseHandler.IsReverse() ? ActionType::REVERSE_TURNRIGHT_ACTION : ActionType::TURNRIGHT_ACTION;
+
         if (poseHandler.IsFast()) {
-            poseHandler.Move();
+            actionGroup.PushAction(moveAction);
         }
-        poseHandler.TurnRight();
+
+        actionGroup.PushAction(turnAction);
+        return actionGroup;
     }
 };
 
 class FastCommand final
 {
 public:
-    void operator()(PoseHandler& poseHandler) const noexcept
+    ActionGroup operator()(PoseHandler&) const noexcept
     {
-        poseHandler.Fast();
+        return ActionGroup({ActionType::BE_FAST_ACTION});
     }
 };
 
 class ReverseCommand final
 {
 public:
-    void operator()(PoseHandler& poseHandler) const noexcept
+    ActionGroup operator()(PoseHandler&) const noexcept
     {
-        poseHandler.Reverse();
+        return ActionGroup({ActionType::BE_REVERSE_ACTION});
     }
 };
 
